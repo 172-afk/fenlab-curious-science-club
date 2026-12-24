@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as FavorilerimRouteImport } from './routes/favorilerim'
+import { Route as GirisHatasiRouteImport } from './routes/giris-hatasi'
+import { Route as KarikaturlerRouteImport } from './routes/karikaturler'
+import { Route as NotDefterimRouteImport } from './routes/not-defterim'
+import { Route as DeneylerIndexRouteImport } from './routes/deneyler.index'
+import { Route as DeneylerDeneyIdRouteImport } from './routes/deneyler.$deneyId'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FavorilerimRoute = FavorilerimRouteImport.update({
+  id: '/favorilerim',
+  path: '/favorilerim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GirisHatasiRoute = GirisHatasiRouteImport.update({
+  id: '/giris-hatasi',
+  path: '/giris-hatasi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KarikaturlerRoute = KarikaturlerRouteImport.update({
+  id: '/karikaturler',
+  path: '/karikaturler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotDefterimRoute = NotDefterimRouteImport.update({
+  id: '/not-defterim',
+  path: '/not-defterim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeneylerIndexRoute = DeneylerIndexRouteImport.update({
+  id: '/deneyler/',
+  path: '/deneyler/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeneylerDeneyIdRoute = DeneylerDeneyIdRouteImport.update({
+  id: '/deneyler/$deneyId',
+  path: '/deneyler/$deneyId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/favorilerim': typeof FavorilerimRoute
+  '/giris-hatasi': typeof GirisHatasiRoute
+  '/karikaturler': typeof KarikaturlerRoute
+  '/not-defterim': typeof NotDefterimRoute
+  '/deneyler/$deneyId': typeof DeneylerDeneyIdRoute
+  '/deneyler/': typeof DeneylerIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/favorilerim': typeof FavorilerimRoute
+  '/giris-hatasi': typeof GirisHatasiRoute
+  '/karikaturler': typeof KarikaturlerRoute
+  '/not-defterim': typeof NotDefterimRoute
+  '/deneyler/$deneyId': typeof DeneylerDeneyIdRoute
+  '/deneyler': typeof DeneylerIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/favorilerim': typeof FavorilerimRoute
+  '/giris-hatasi': typeof GirisHatasiRoute
+  '/karikaturler': typeof KarikaturlerRoute
+  '/not-defterim': typeof NotDefterimRoute
+  '/deneyler/$deneyId': typeof DeneylerDeneyIdRoute
+  '/deneyler/': typeof DeneylerIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/favorilerim'
+    | '/giris-hatasi'
+    | '/karikaturler'
+    | '/not-defterim'
+    | '/deneyler/$deneyId'
+    | '/deneyler/'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/favorilerim'
+    | '/giris-hatasi'
+    | '/karikaturler'
+    | '/not-defterim'
+    | '/deneyler/$deneyId'
+    | '/deneyler'
+    | '/api/auth/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/favorilerim'
+    | '/giris-hatasi'
+    | '/karikaturler'
+    | '/not-defterim'
+    | '/deneyler/$deneyId'
+    | '/deneyler/'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  FavorilerimRoute: typeof FavorilerimRoute
+  GirisHatasiRoute: typeof GirisHatasiRoute
+  KarikaturlerRoute: typeof KarikaturlerRoute
+  NotDefterimRoute: typeof NotDefterimRoute
+  DeneylerDeneyIdRoute: typeof DeneylerDeneyIdRoute
+  DeneylerIndexRoute: typeof DeneylerIndexRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/favorilerim': {
+      id: '/favorilerim'
+      path: '/favorilerim'
+      fullPath: '/favorilerim'
+      preLoaderRoute: typeof FavorilerimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/giris-hatasi': {
+      id: '/giris-hatasi'
+      path: '/giris-hatasi'
+      fullPath: '/giris-hatasi'
+      preLoaderRoute: typeof GirisHatasiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/karikaturler': {
+      id: '/karikaturler'
+      path: '/karikaturler'
+      fullPath: '/karikaturler'
+      preLoaderRoute: typeof KarikaturlerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/not-defterim': {
+      id: '/not-defterim'
+      path: '/not-defterim'
+      fullPath: '/not-defterim'
+      preLoaderRoute: typeof NotDefterimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deneyler/': {
+      id: '/deneyler/'
+      path: '/deneyler'
+      fullPath: '/deneyler/'
+      preLoaderRoute: typeof DeneylerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deneyler/$deneyId': {
+      id: '/deneyler/$deneyId'
+      path: '/deneyler/$deneyId'
+      fullPath: '/deneyler/$deneyId'
+      preLoaderRoute: typeof DeneylerDeneyIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  FavorilerimRoute: FavorilerimRoute,
+  GirisHatasiRoute: GirisHatasiRoute,
+  KarikaturlerRoute: KarikaturlerRoute,
+  NotDefterimRoute: NotDefterimRoute,
+  DeneylerDeneyIdRoute: DeneylerDeneyIdRoute,
+  DeneylerIndexRoute: DeneylerIndexRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

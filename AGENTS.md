@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## FenLab project rules
+- Content (cartoons, experiments and their simulation formulas) lives as typed data in `src/data/`; pages only render it. Why: adding a new item must not require touching UI code.
+- Favorites and notes are in-memory sample state in `src/hooks/use-fenlab-store.tsx` (no database yet). Why: the owner asked for sample data for now; move to Lovable Cloud keyed on the signed-in user when persistence is requested.
+- Grade filter is the `sinif` URL search param on `/`, `/karikaturler` and `/deneyler`. Why: shareable, back-button friendly.
+- Sign-in uses Lovable Auth via the SDK buttons in `src/components/AuthControls.tsx`; errors land on `/giris-hatasi`.
