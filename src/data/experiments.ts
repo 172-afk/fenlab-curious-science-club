@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Flashlight, Egg, CupSoda, TrendingUp, BookOpen, Sprout } from "lucide-react";
-import type { Grade } from "./types";
+import type { Area, Grade } from "./types";
 
 export type VisualKind = "golge" | "yumurta" | "seker" | "rampa" | "basinc" | "kabarcik";
 
@@ -15,13 +15,24 @@ export interface SimResult {
   message: string;
 }
 
+export interface Prediction {
+  question: string;
+  options: [string, string, string];
+  correctIndex: 0 | 1 | 2;
+  /** Gözlemden sonra gösterilen kısa sonuç cümlesi */
+  result: string;
+}
+
 export interface Experiment {
   id: string;
   title: string;
   grade: Grade;
   unit: string;
+  area: Area;
   icon: LucideIcon;
   visual: VisualKind;
+  /** Kaydırıcı açılmadan önce sorulan tahmin sorusu */
+  prediction: Prediction;
   summary: string;
   duration: string;
   materials: string[];
@@ -81,6 +92,13 @@ export const experiments: Experiment[] = [
     title: "Gölge Oyunu",
     grade: 5,
     unit: "Işığın Yayılması",
+    area: "Fiziksel Olaylar",
+    prediction: {
+      question: "Feneri oyuncağa yaklaştırırsan gölgeye ne olur?",
+      options: ["Gölge büyür", "Gölge küçülür", "Gölge değişmez"],
+      correctIndex: 0,
+      result: "Fener cisme yaklaştıkça gölge büyür.",
+    },
     icon: Flashlight,
     visual: "golge",
     summary: "El fenerini yaklaştırıp uzaklaştırarak gölgenin boyunu değiştir.",
@@ -116,6 +134,13 @@ export const experiments: Experiment[] = [
     title: "Yüzen Yumurta",
     grade: 6,
     unit: "Yoğunluk",
+    area: "Madde ve Doğası",
+    prediction: {
+      question: "Suya tuz ekledikçe yumurtaya ne olur?",
+      options: ["Daha hızlı batar", "Dipte kalmaya devam eder", "Yükselir ve sonunda yüzer"],
+      correctIndex: 2,
+      result: "Tuz eklendikçe su yoğunlaşır ve yumurta yüzer.",
+    },
     icon: Egg,
     visual: "yumurta",
     summary: "Suya tuz ekleyerek batan yumurtayı yüzdür.",
@@ -152,6 +177,13 @@ export const experiments: Experiment[] = [
     title: "Şeker Yarışı",
     grade: 6,
     unit: "Çözünme Hızı",
+    area: "Madde ve Doğası",
+    prediction: {
+      question: "Su ısındıkça şekerin çözünme süresi nasıl değişir?",
+      options: ["Uzar", "Kısalır", "Değişmez"],
+      correctIndex: 1,
+      result: "Su ısındıkça şeker daha kısa sürede çözünür.",
+    },
     icon: CupSoda,
     visual: "seker",
     summary: "Küp şeker soğuk suda mı, ılık suda mı daha hızlı çözünür?",
@@ -189,6 +221,13 @@ export const experiments: Experiment[] = [
     title: "Eğik Düzlemde Araba",
     grade: 7,
     unit: "Kuvvet ve Enerji",
+    area: "Fiziksel Olaylar",
+    prediction: {
+      question: "Rampayı dikleştirirsen araba rampanın sonunda nasıl olur?",
+      options: ["Daha yavaş olur", "Aynı süratte olur", "Daha süratli olur"],
+      correctIndex: 2,
+      result: "Eğim arttıkça araba rampanın sonunda daha süratli olur.",
+    },
     icon: TrendingUp,
     visual: "rampa",
     summary: "Rampanın eğimini değiştir, oyuncak arabanın süratini karşılaştır.",
@@ -225,6 +264,13 @@ export const experiments: Experiment[] = [
     title: "Sünger ve Kitap",
     grade: 8,
     unit: "Katı Basıncı",
+    area: "Fiziksel Olaylar",
+    prediction: {
+      question: "Kitabı dar kenarı üzerine koyarsan sünger nasıl çöker?",
+      options: ["Daha az çöker", "Daha çok çöker", "Aynı kadar çöker"],
+      correctIndex: 1,
+      result: "Yüzey küçüldükçe basınç artar ve sünger daha çok çöker.",
+    },
     icon: BookOpen,
     visual: "basinc",
     summary: "Aynı kitabı farklı yüzeyleriyle süngere koy, basıncı karşılaştır.",
@@ -260,6 +306,13 @@ export const experiments: Experiment[] = [
     title: "Su Bitkisi Kabarcıkları",
     grade: 8,
     unit: "Fotosentez",
+    area: "Canlılar ve Yaşam",
+    prediction: {
+      question: "Işığı artırırsan kabarcık sayısı ne olur?",
+      options: ["Artar", "Azalır", "Değişmez"],
+      correctIndex: 0,
+      result: "Işık arttıkça kabarcık sayısı artar, sonra artış yavaşlar.",
+    },
     icon: Sprout,
     visual: "kabarcik",
     summary: "Işığı artırıp azaltarak su bitkisinin çıkardığı kabarcıkları say.",
