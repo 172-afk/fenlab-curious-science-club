@@ -45,7 +45,7 @@ function NotesPage() {
       </h1>
       <p className="mt-2 text-lg text-muted-foreground">Gözlemlerini ve aklında kalanları buraya yaz.</p>
       <p className="mt-3 rounded-2xl bg-warning-soft p-3 text-sm font-bold text-foreground">
-        Deneme sürümü: notlar örnek verilerle çalışır, sayfayı yenileyince sıfırlanır.
+        Giriş yaptıysan notların hesabına kaydedilir. Giriş yapmadıysan sayfayı yenileyince silinir.
       </p>
 
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4 rounded-3xl border-2 border-border bg-card p-4 shadow-card sm:p-6">
@@ -113,7 +113,7 @@ function NotesPage() {
                   <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold text-primary">
                     <KindIcon className="size-4 shrink-0" aria-hidden="true" />
                     <span>{title}</span>
-                    <span className="font-semibold text-muted-foreground">· {note.date}</span>
+                    <span className="font-semibold text-muted-foreground">· {new Date(note.createdAt).toLocaleDateString("tr-TR")}</span>
                   </p>
                   <p className="mt-1.5 whitespace-pre-wrap break-words text-base leading-relaxed">{note.text}</p>
                 </div>

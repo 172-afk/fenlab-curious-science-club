@@ -31,7 +31,7 @@ function FavoritesPage() {
       </h1>
       <p className="mt-2 text-lg text-muted-foreground">Beğendiğin deney ve karikatürler burada.</p>
       <p className="mt-3 rounded-2xl bg-warning-soft p-3 text-sm font-bold text-foreground">
-        Deneme sürümü: favoriler örnek verilerle çalışır, sayfayı yenileyince sıfırlanır.
+        Giriş yaptıysan favorilerin hesabına kaydedilir. Giriş yapmadıysan sayfayı yenileyince silinir.
       </p>
 
       {empty && (

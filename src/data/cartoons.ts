@@ -179,7 +179,7 @@ export const cartoons: Cartoon[] = [
       { character: "can", text: "Dünya'nın gölgesi Ay'ın üzerine düşüp bir kısmını kapatıyor.", correct: false },
       { character: "zeynep", text: "Bulutlar Ay'ın bir kısmını örttüğü için öyle görünüyor.", correct: false },
     ],
-    hint: "Hilal bulutsuz gecelerde de hilaldir, Ay tutulması ise çok seyrek olur. Ay"ın hep yarısı aydınlıksa biz onu neden farklı görürüz?",
+    hint: "Hilal bulutsuz gecelerde de hilaldir, Ay tutulması ise çok seyrek olur. Ay'ın hep yarısı aydınlıksa biz onu neden farklı görürüz?",
     explanation:
       "Ay bir ışık kaynağı değildir; Güneş'ten aldığı ışığı yansıtır ve her zaman yarısı aydınlıktır. Ay, Dünya'nın etrafında dolanırken bu aydınlık yarının Dünya'dan görünen kısmı değişir. Yeni Ay, İlk Dördün, Dolunay ve Son Dördün ana evrelerdir.",
     misconception: "Dünya'nın gölgesi evreleri değil, yalnızca Ay tutulmasını oluşturur.",

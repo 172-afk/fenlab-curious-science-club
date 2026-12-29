@@ -14,6 +14,7 @@ import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
 
 import appCss from "../styles.css?url";
 import { BottomNav, SiteHeader } from "@/components/SiteNav";
+import { Toaster } from "@/components/ui/sonner";
 import { FenlabStoreProvider } from "@/hooks/use-fenlab-store";
 import { loadSession } from "@/integrations/auth/session";
 import { lovable } from "@/integrations/lovable-client";
@@ -146,6 +147,7 @@ function RootComponent() {
             </main>
           </div>
           <BottomNav />
+          <Toaster position="top-center" richColors />
         </FenlabStoreProvider>
       </AuthSessionProvider>
     </QueryClientProvider>
