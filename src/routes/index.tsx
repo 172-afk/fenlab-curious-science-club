@@ -4,16 +4,15 @@ import { CartoonCard } from "@/components/CartoonCard";
 import { CharacterAvatar } from "@/components/CharacterAvatar";
 import { ExperimentCard } from "@/components/ExperimentCard";
 import { GradeFilter } from "@/components/GradeFilter";
+import { ProgressPanel } from "@/components/ProgressPanel";
 import { cartoons } from "@/data/cartoons";
 import { experiments } from "@/data/experiments";
-import { parseGrade, type Grade } from "@/data/types";
+import { parseListSearch, type ListSearch } from "@/data/filter";
+import { useRememberedGrade } from "@/hooks/use-fenlab-store";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>): { sinif?: Grade } => {
-    const sinif = parseGrade(search["sinif"]);
-    return sinif ? { sinif } : {};
-  },
+  validateSearch: (search: Record<string, unknown>): ListSearch => parseListSearch(search),
   head: () => ({
     meta: seo(
       "FenLab | Kavram Karikatürleri ve Mini Deney Laboratuvarı",
@@ -27,7 +26,12 @@ const linkBase =
   "inline-flex h-14 items-center justify-center gap-2 rounded-2xl px-6 text-lg font-extrabold transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50";
 
 function Index() {
-  const { sinif } = Route.useSearch();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  useRememberedGrade(search.sinif, (g) => {
+    void navigate({ to: ".", search: (prev) => ({ ...prev, sinif: g }), replace: true, resetScroll: false });
+  });
+  const sinif = search.sinif;
   const shownCartoons = sinif ? cartoons.filter((c) => c.grade === sinif) : cartoons.slice(0, 2);
   const shownExperiments = sinif ? experiments.filter((e) => e.grade === sinif) : experiments.slice(0, 3);
 
@@ -88,7 +92,11 @@ function Index() {
       <div className="mx-auto max-w-6xl px-4 py-8">
         <h2 className="text-2xl font-extrabold">Sınıfını seç</h2>
         <div className="mt-3">
-          <GradeFilter to="/" value={sinif} />
+          <GradeFilter to="/" value={search} />
+        </div>
+
+        <div className="mt-8">
+          <ProgressPanel />
         </div>
 
         <section aria-labelledby="one-cikan-karikatur" className="mt-8">

@@ -217,15 +217,13 @@ export function useFenlabStore(): Store {
 }
 
 /**
- * Hesapta kayıtlı sınıf seçimi yüklendiğinde, adreste sınıf yoksa sayfaya bir kez uygular.
+ * Seçilen sınıfı hatırlar: adreste sınıf yoksa son seçilen (ya da hesapta kayıtlı) sınıfı sayfaya uygular.
  */
-export function useGradeRestore(sinif: Grade | undefined, apply: (grade: Grade) => void) {
-  const { restoreGrade, clearRestoreGrade } = useFenlabStore();
+export function useRememberedGrade(sinif: Grade | undefined, apply: (grade: Grade) => void) {
+  const { grade } = useFenlabStore();
   const applyRef = useRef(apply);
   applyRef.current = apply;
   useEffect(() => {
-    if (!restoreGrade) return;
-    clearRestoreGrade();
-    if (!sinif) applyRef.current(restoreGrade);
-  }, [restoreGrade, sinif, clearRestoreGrade]);
+    if (!sinif && grade) applyRef.current(grade);
+  }, [grade, sinif]);
 }

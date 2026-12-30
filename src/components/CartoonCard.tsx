@@ -1,19 +1,44 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckCircle2, RotateCcw, XCircle, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CartoonScene } from "@/components/CartoonScene";
 import { CharacterAvatar } from "@/components/CharacterAvatar";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { GradeBadge } from "@/components/GradeFilter";
-import { CHARACTERS, type Cartoon } from "@/data/cartoons";
+import { DoneChip } from "@/components/ProgressPanel";
+import { answerStep, CHARACTERS, type Cartoon } from "@/data/cartoons";
+import { useFenlabStore } from "@/hooks/use-fenlab-store";
 import { cn } from "@/lib/utils";
 
+type Step = "sec" | "ipucu" | "dogru" | "yanlis";
+
 export function CartoonCard({ cartoon }: { cartoon: Cartoon }) {
+  const { isDone, markDone } = useFenlabStore();
   const [selected, setSelected] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [wrong, setWrong] = useState<number[]>([]);
+  const [step, setStep] = useState<Step>("sec");
+  /** "Tekrar Dene"den sonra da ilk deneme sayılmasın diye kart açıkken tutulur. */
+  const everWrong = useRef(false);
   const Icon = cartoon.icon;
+  const finished = step === "dogru" || step === "yanlis";
+  const isRight = step === "dogru";
   const chosen = selected === null ? undefined : cartoon.options[selected];
   const right = cartoon.options.find((o) => o.correct);
-  const isRight = checked && chosen?.correct === true;
+  const done = isDone("karikatur", cartoon.id);
+
+  const check = () => {
+    if (selected === null || !chosen) return;
+    const result = answerStep(chosen.correct, wrong.length);
+    if (result === "dogru") {
+      markDone("karikatur", cartoon.id, !everWrong.current);
+      setStep("dogru");
+      return;
+    }
+    everWrong.current = true;
+    setWrong((w) => [...w, selected]);
+    setStep(result);
+    if (result === "ipucu") setSelected(null);
+  };
 
   return (
     <article
@@ -29,13 +54,15 @@ export function CartoonCard({ cartoon }: { cartoon: Cartoon }) {
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <GradeBadge grade={cartoon.grade} />
             <span>{cartoon.unit}</span>
+            {done && <DoneChip label="Çözüldü" />}
           </p>
         </div>
         <FavoriteButton kind="karikatur" itemId={cartoon.id} title={cartoon.title} />
       </header>
 
       <div className="rounded-2xl bg-primary-soft p-4">
-        <p className="text-sm text-foreground">{cartoon.scene}</p>
+        <CartoonScene kind={cartoon.visual} />
+        <p className="mt-2 text-sm text-foreground">{cartoon.scene}</p>
         <p className="mt-1 font-display text-lg font-extrabold text-secondary-foreground">{cartoon.question}</p>
       </div>
 
@@ -43,20 +70,21 @@ export function CartoonCard({ cartoon }: { cartoon: Cartoon }) {
         {cartoon.options.map((option, i) => {
           const who = CHARACTERS[option.character];
           const isSelected = selected === i;
-          const showRight = checked && option.correct;
-          const showWrong = checked && isSelected && !option.correct;
+          const showRight = finished && option.correct;
+          const showWrong = wrong.includes(i);
+          const locked = finished || showWrong;
           return (
             <button
               key={option.character}
               type="button"
               role="radio"
               aria-checked={isSelected}
-              disabled={checked}
+              disabled={locked}
               onClick={() => setSelected(i)}
               className={cn(
                 "group flex items-end gap-2 text-left focus-visible:outline-hidden",
                 i === 1 && "flex-row-reverse",
-                !checked && "cursor-pointer",
+                !locked && "cursor-pointer",
               )}
             >
               <span className="flex w-14 shrink-0 flex-col items-center">
@@ -67,9 +95,9 @@ export function CartoonCard({ cartoon }: { cartoon: Cartoon }) {
                 className={cn(
                   "relative mb-5 min-w-0 flex-1 rounded-2xl border-2 bg-card px-4 py-3 text-[15px] font-semibold leading-snug transition-colors group-focus-visible:ring-3 group-focus-visible:ring-ring/50",
                   i === 1 ? "rounded-br-sm" : "rounded-bl-sm",
-                  !checked && !isSelected && "border-border group-hover:border-primary",
-                  !checked && isSelected && "border-primary bg-primary-soft",
-                  checked && !showRight && !showWrong && "border-border opacity-60",
+                  !locked && !isSelected && "border-border group-hover:border-primary",
+                  !locked && isSelected && "border-primary bg-primary-soft",
+                  finished && !showRight && !showWrong && "border-border opacity-60",
                   showRight && "border-success bg-success-soft",
                   showWrong && "border-destructive bg-destructive-soft",
                 )}
@@ -87,8 +115,18 @@ export function CartoonCard({ cartoon }: { cartoon: Cartoon }) {
         })}
       </div>
 
-      {!checked ? (
-        <Button size="xl" disabled={selected === null} onClick={() => setChecked(true)} className="w-full">
+      {step === "ipucu" && (
+        <div role="status" className="animate-pop rounded-2xl border-2 border-warning bg-warning-soft p-4">
+          <p className="flex items-center gap-2 font-display text-lg font-extrabold text-foreground">
+            <Lightbulb className="size-6 text-warning-strong" aria-hidden="true" />
+            Tam değil! Bir hakkın daha var.
+          </p>
+          <p className="mt-2 text-[15px] font-semibold leading-relaxed text-foreground">İpucu: {cartoon.hint}</p>
+        </div>
+      )}
+
+      {!finished ? (
+        <Button size="xl" disabled={selected === null} onClick={check} className="w-full">
           Kontrol Et
         </Button>
       ) : (
@@ -115,7 +153,8 @@ export function CartoonCard({ cartoon }: { cartoon: Cartoon }) {
             variant="outline"
             className="mt-4 w-full"
             onClick={() => {
-              setChecked(false);
+              setStep("sec");
+              setWrong([]);
               setSelected(null);
             }}
           >

@@ -2,10 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Clock } from "lucide-react";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { GradeBadge } from "@/components/GradeFilter";
+import { DoneChip } from "@/components/ProgressPanel";
+import { useFenlabStore } from "@/hooks/use-fenlab-store";
 import type { Experiment } from "@/data/experiments";
 
 export function ExperimentCard({ experiment }: { experiment: Experiment }) {
   const Icon = experiment.icon;
+  const done = useFenlabStore().isDone("deney", experiment.id);
   return (
     <article className="flex flex-col gap-3 rounded-3xl border-2 border-border bg-card p-4 shadow-card sm:p-5">
       <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
@@ -17,6 +20,7 @@ export function ExperimentCard({ experiment }: { experiment: Experiment }) {
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <GradeBadge grade={experiment.grade} />
             <span>{experiment.unit}</span>
+            {done && <DoneChip label="Tamamlandı" />}
           </p>
         </div>
         <FavoriteButton kind="deney" itemId={experiment.id} title={experiment.title} />

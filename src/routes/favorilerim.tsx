@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AccountNotice } from "@/components/ProgressPanel";
 import { ArrowRight, Heart } from "lucide-react";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { GradeBadge } from "@/components/GradeFilter";
@@ -25,6 +26,7 @@ function FavoritesPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
+      <AccountNotice />
       <h1 className="flex items-center gap-3 text-3xl font-extrabold sm:text-4xl">
         <Heart className="size-8 fill-current text-warning" aria-hidden="true" />
         Favorilerim

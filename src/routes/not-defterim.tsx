@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { AccountNotice } from "@/components/ProgressPanel";
 import { createFileRoute } from "@tanstack/react-router";
 import { FlaskConical, MessagesSquare, NotebookPen, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,7 @@ function NotesPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
+      <AccountNotice />
       <h1 className="flex items-center gap-3 text-3xl font-extrabold sm:text-4xl">
         <NotebookPen className="size-8 text-primary" aria-hidden="true" />
         Not Defterim

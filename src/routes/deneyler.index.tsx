@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
 import { ExperimentCard } from "@/components/ExperimentCard";
-import { GradeFilter } from "@/components/GradeFilter";
+import { Link } from "@tanstack/react-router";
+import { FilterBar } from "@/components/GradeFilter";
 import { experiments } from "@/data/experiments";
-import { parseGrade, type Grade } from "@/data/types";
+import { matchesFilter, parseListSearch, type ListSearch } from "@/data/filter";
+import { useRememberedGrade } from "@/hooks/use-fenlab-store";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/deneyler/")({
-  validateSearch: (search: Record<string, unknown>): { sinif?: Grade } => {
-    const sinif = parseGrade(search["sinif"]);
-    return sinif ? { sinif } : {};
-  },
+  validateSearch: (search: Record<string, unknown>): ListSearch => parseListSearch(search),
   head: () => ({
     meta: seo(
       "Mini Deney Laboratuvarı | FenLab",
@@ -21,8 +20,14 @@ export const Route = createFileRoute("/deneyler/")({
 });
 
 function ExperimentsPage() {
-  const { sinif } = Route.useSearch();
-  const list = sinif ? experiments.filter((e) => e.grade === sinif) : experiments;
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  useRememberedGrade(search.sinif, (g) => {
+    void navigate({ to: ".", search: (prev) => ({ ...prev, sinif: g }), replace: true, resetScroll: false });
+  });
+  const list = experiments.filter((e) =>
+    matchesFilter({ grade: e.grade, area: e.area, text: [e.title, e.unit, e.summary] }, search),
+  );
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="text-3xl font-extrabold sm:text-4xl">Mini Deney Laboratuvarı</h1>
@@ -34,7 +39,7 @@ function ExperimentsPage() {
         Deneyleri bir yetişkine haber vererek yap.
       </p>
       <div className="mt-5">
-        <GradeFilter to="/deneyler" value={sinif} />
+        <FilterBar to="/deneyler" value={search} placeholder="Deney ara: ör. gölge, yumurta" />
       </div>
       {list.length > 0 ? (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -44,7 +49,10 @@ function ExperimentsPage() {
         </div>
       ) : (
         <p className="mt-6 rounded-2xl bg-muted p-5 font-semibold text-muted-foreground">
-          Bu sınıf için henüz deney yok. Yakında eklenecek!
+          Aradığın ölçütlere uyan deney bulunamadı.{" "}
+          <Link to="." search={{}} className="font-extrabold text-primary underline">
+            Filtreleri temizle
+          </Link>
         </p>
       )}
     </div>
