@@ -1,0 +1,17 @@
+FENLAB - HIZLI YAYINLAMA REHBERİ (NETLIFY + SUPABASE)
+
+1. SUPABASE KURULUMU
+   - supabase.com adresinde ücretsiz proje açın.
+   - Authentication -> Providers -> Email bölümünde "Confirm email" ayarını kapatın.
+   - SQL Editor -> New query ekranına "supabase_setup.sql" dosyasının içeriğini yapıştırıp Run deyin.
+   - Project Settings -> API bölümünden "Project URL" ve "anon public" anahtarınızı kopyalayın.
+
+2. SUPABASE ANAHTARLARINI BAĞLAMA (2 Seçenek)
+   - Seçenek A (Kod İçinden - Önerilen): index.html dosyasını Not Defteri ile açın ve üst kısımdaki
+     DEFAULT_SUPABASE_URL ve DEFAULT_SUPABASE_ANON_KEY tırnaklarının içine anahtarlarınızı yapıştırıp kaydedin.
+   - Seçenek B (Site Üzerinden): Siteyi açtıktan sonra sağ üstteki veritabanı simgesine tıklayıp URL ve Key girebilirsiniz.
+
+3. NETLIFY'DA CANLI YAYINA ALMA
+   - https://app.netlify.com/drop adresine gidin.
+   - Sadece bu klasörü (içinde index.html olan) sürükleyip bırakın.
+   - Birkaç saniye içinde canlı bağlantınız hazır olur!

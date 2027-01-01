@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FenLab – Etkileşimli Kavram Karikatürü & Mini Deney Laboratuvarı</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+    }
+    .bubble-tail::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 8px 0 8px;
+      border-style: solid;
+      border-color: inherit;
+      border-left-color: transparent;
+      border-right-color: transparent;
+      border-bottom-color: transparent;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="range"] {
+      accent-color: #2563EB;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Üst Menü (Navbar) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <button type="button" data-nav="home" class="flex items-center gap-2.5 shrink-0 focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="flask-conical" class="w-5 h-5"></i>
+        </div>
+        <div class="text-left leading-tight">
+          <div class="font-extrabold text-slate-900 text-lg tracking-tight">Fen<span class="text-blue-600">Lab</span></div>
+          <div class="text-[10px] font-medium text-slate-500 hidden sm:block">Ortaokul Fen Laboratuvarı</div>
+        </div>
+      </button>
+
+      <!-- Desktop Navigasyon -->
+      <nav class="hidden md:flex items-center gap-1" id="desktopNav">
+        <button type="button" data-nav="home" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">Ana Sayfa</button>
+        <button type="button" data-nav="cartoons" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">Kavram Karikatürleri</button>
+        <button type="button" data-nav="experiments" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">Mini Deneyler</button>
+        <button type="button" data-nav="notes" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">Not Defterim</button>
+        <button type="button" data-nav="favorites" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+          Favorilerim
+          <span id="favCountBadge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">0</span>
+        </button>
+      </nav>
+
+      <!-- Sağ Kontroller -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="openSettingsBtn" title="Supabase Bağlantı Ayarları" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition flex items-center gap-1.5 text-xs font-medium">
+          <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span class="hidden lg:inline" id="dbStatusText">Demo</span>
+        </button>
+
+        <div id="authArea" class="flex items-center gap-2"></div>
+
+        <!-- Mobil Menü Butonu -->
+        <button type="button" id="mobileMenuBtn" class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50" aria-label="Menü">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobil Menü -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
+      <button type="button" data-nav="home" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Ana Sayfa</button>
+      <button type="button" data-nav="cartoons" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Kavram Karikatürleri</button>
+      <button type="button" data-nav="experiments" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Mini Deneyler</button>
+      <button type="button" data-nav="notes" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Not Defterim</button>
+      <button type="button" data-nav="favorites" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Favorilerim</button>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div id="appView"></div>
+  </main>
+
+  <!-- Alt Bilgi -->
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blue-600"></i>
+        <span><strong>FenLab</strong> — Ortaokul Fen Bilimleri Etkileşimli Öğrenme Platformu</span>
+      </div>
+      <div>5–8. Sınıf MEB kazanımlarına uygun kavram karikatürleri ve güvenli mini deneyler</div>
+    </div>
+  </footer>
+
+  <!-- Giriş / Kayıt Modalı -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative">
+      <button type="button" id="closeAuthModal" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Kapat">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+          <i data-lucide="user-circle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h2 id="authModalTitle" class="text-lg font-bold text-slate-900">FenLab'a Giriş Yap</h2>
+          <p class="text-xs text-slate-500" id="authModeHint">Favorilerini, notlarını ve quiz skorlarını kaydet.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-4">
+        <button type="button" id="tabLogin" class="py-1.5 text-sm font-semibold rounded-lg bg-white text-blue-600 shadow-sm transition">Giriş Yap</button>
+        <button type="button" id="tabSignup" class="py-1.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Kayıt Ol</button>
+      </div>
+
+      <form id="authForm" class="space-y-3">
+        <div id="authNameWrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Soyad</label>
+          <input type="text" id="authName" placeholder="Örn: Zeynep Kaya" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">E-posta</label>
+          <input type="email" id="authEmail" required placeholder="ogrenci@fenlab.tr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Şifre</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="En az 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+          <span>Giriş Yap</span>
+        </button>
+      </form>
+
+      <div id="demoQuickBox" class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between gap-2">
+        <span>Supabase bağlı değilse <strong>Demo Mod</strong> kullanılır.</span>
+        <button type="button" id="quickDemoLoginBtn" class="shrink-0 font-semibold text-blue-600 hover:underline">Hızlı Demo Giriş</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase Bağlantı Ayarları Modalı -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative">
+      <button type="button" id="closeSettingsModal" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Kapat">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+          <i data-lucide="database" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Supabase Veritabanı Ayarları</h2>
+          <p class="text-xs text-slate-500">Kendi Supabase projeni bağlayarak verileri bulutta sakla.</p>
+        </div>
+      </div>
+
+      <form id="settingsForm" class="space-y-3 mt-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Project URL</label>
+          <input type="url" id="sbUrlInput" placeholder="https://xxxxxx.supabase.co" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Anon Public Key</label>
+          <input type="text" id="sbKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 border border-slate-200 leading-relaxed">
+          Supabase panelinde <strong>SQL Editor</strong> bölümünden <code class="bg-slate-200 px-1 rounded">favorites</code>, <code class="bg-slate-200 px-1 rounded">notes</code> ve <code class="bg-slate-200 px-1 rounded">quiz_results</code> tablolarını oluşturduğundan emin ol.
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="resetSbBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Demo Moda Dön</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Kaydet ve Bağlan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Not Ekleme / Düzenleme Modalı -->
+  <div id="noteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative">
+      <button type="button" id="closeNoteModal" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Kapat">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h2 id="noteModalTitle" class="text-lg font-bold text-slate-900 mb-4">Yeni Not Ekle</h2>
+      <form id="noteForm" class="space-y-3">
+        <input type="hidden" id="noteEditId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Konu / Sınıf</label>
+          <input type="text" id="noteTopic" required placeholder="Örn: 8. Sınıf - Katı Basıncı" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Başlık</label>
+          <input type="text" id="noteTitle" required placeholder="Örn: Deney Gözlem Sonucum" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Not İçeriği</label>
+          <textarea id="noteContent" required rows="4" placeholder="Gözlemlerini veya önemli kavramları buraya yaz..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelNoteBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">İptal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Bildirim Alanı -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    // =========================================================================
+    // SUPABASE VARSAYILAN AYARLARI (Netlify'a yüklerken kendi bilgilerinizi girin)
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = "";
+    const DEFAULT_SUPABASE_ANON_KEY = "";
+
+    // =========================================================================
+    // VERİ SETİ: KAVRAM KARİKATÜRLERİ (6 Adet - 5–8. Sınıf)
+    // =========================================================================
+    const CARTOONS = [
+      {
+        id: "cartoon-light",
+        grade: 5,
+        topic: "Işığın Yayılması ve Kırılması",
+        title: "Bardaktaki Kalem Neden Kırık Görünür?",
+        question: "Su dolu bardağa konan kalemi öğrenciler inceliyor. Hangi öğrenci bilimsel olarak doğru söylüyor?",
+        color: "blue",
+        characters: [
+          { id: "Elif", name: "Elif", bg: "bg-blue-100", border: "border-blue-300", text: "Bence su kalemi gerçekten büktü, çıkarınca düzelmesi suyun esnekliğinden." },
+          { id: "Mert", name: "Mert", bg: "bg-emerald-100", border: "border-emerald-300", text: "Işık sudan havaya geçerken yön değiştirir (kırılır), bu yüzden kırık görünür." },
+          { id: "Can", name: "Can", bg: "bg-amber-100", border: "border-amber-300", text: "Bardak camdan olduğu için kalemin görüntüsünü büyüterek iki parçaya böler." }
+        ],
+        correct: "Mert",
+        explanation: "Işık ışınları saydam bir ortamdan (su) yoğunluğu farklı başka bir saydam ortama (hava) geçerken hız değiştirir ve kırılır. Gözümüz ışığı doğrusal geldiği varsayarak takip ettiği için kalem olduğundan kırık ve biraz yukarıda görünür."
+      },
+      {
+        id: "cartoon-moon",
+        grade: 5,
+        topic: "Dünya, Güneş ve Ay",
+        title: "Ay'ın Şekli Neden Sürekli Değişir?",
+        question: "Gökyüzünde dolunaydan hilale dönen Ay'ı izleyen üç arkadaş tartışıyor. Kim haklı?",
+        color: "indigo",
+        characters: [
+          { id: "Deniz", name: "Deniz", bg: "bg-purple-100", border: "border-purple-300", text: "Ay'ın bazı geceler yarım görünmesinin sebebi Dünya'nın gölgesinin üstüne düşmesidir." },
+          { id: "Ece", name: "Ece", bg: "bg-sky-100", border: "border-sky-300", text: "Ay'ın Güneş'ten aldığı ışığın bize dönük kısmını farklı açılardan görmemiz evreleri oluşturur." },
+          { id: "Emir", name: "Emir", bg: "bg-orange-100", border: "border-orange-300", text: "Ay'ın kendi şekli bir ay içinde büyüyüp küçülen esnek bir yapıdadır." }
+        ],
+        correct: "Ece",
+        explanation: "Ay'ın evreleri Dünya'nın gölgesinden değil (o sadece Ay tutulmasında olur), Ay'ın Dünya etrafında dolanırken Güneş'ten aydınlanan yarısının bize farklı oranlarda görünmesinden kaynaklanır."
+      },
+      {
+        id: "cartoon-heat",
+        grade: 6,
+        topic: "Isı ve Sıcaklık",
+        title: "Metal Kaşık Neden Daha Soğuk Gelir?",
+        question: "Aynı odada uzun süre duran tahta kaşık ve metal kaşığa dokunan öğrenciler ne düşünüyor?",
+        color: "amber",
+        characters: [
+          { id: "Selin", name: "Selin", bg: "bg-rose-100", border: "border-rose-300", text: "Metal kaşık her zaman tahtadan daha düşük sıcaklıktadır." },
+          { id: "Burak", name: "Burak", bg: "bg-emerald-100", border: "border-emerald-300", text: "İkisinin sıcaklığı aynıdır; ama metal ısıyı hızlı ilettiği için elimizden daha çok ısı çeker." },
+          { id: "Arda", name: "Arda", bg: "bg-amber-100", border: "border-amber-300", text: "Tahta kaşık oda havasını emdiği için kendi kendine ısınır." }
+        ],
+        correct: "Burak",
+        explanation: "Aynı odada yeterli süre bekleyen tüm cisimler oda sıcaklığıyla dengelenir. Metal iyi bir ısı iletkeni olduğu için elimizdeki ısıyı hızla uzaklaştırır ve bize daha soğukmuş gibi hissettirir."
+      },
+      {
+        id: "cartoon-circuit",
+        grade: 7,
+        topic: "Elektrik Devreleri",
+        title: "Seri Bağlı Ampul Eklenirse Ne Olur?",
+        question: "Tek pilli bir devreye özdeş bir ampul daha seri olarak ekleniyor. Hangi öğrenci doğru tahmin yapıyor?",
+        color: "teal",
+        characters: [
+          { id: "Kaan", name: "Kaan", bg: "bg-blue-100", border: "border-blue-300", text: "İkinci ampul de pilin enerjisini paylaşır, her iki ampul de daha az parlak yanar." },
+          { id: "Nehir", name: "Nehir", bg: "bg-pink-100", border: "border-pink-300", text: "Pile en yakın olan ampul çok parlak, arkadaki ise sönük yanar çünkü akım yorulur." },
+          { id: "Efe", name: "Efe", bg: "bg-lime-100", border: "border-lime-300", text: "Pil aynı olduğu için ampullerin parlaklığı hiç değişmez." }
+        ],
+        correct: "Kaan",
+        explanation: "Seri bağlı devreye özdeş ampul eklendikçe toplam direnç artar ve devreden geçen akım azalır. Her iki ampul üzerinden aynı akım geçtiği için ikisi de eşit ancak öncekinden daha az parlak yanar."
+      },
+      {
+        id: "cartoon-pressure",
+        grade: 8,
+        topic: "Basınç (Katı Basıncı)",
+        title: "Tuğlayı Kuma Nasıl Koymalıyız?",
+        question: "Özdeş tuğlaları kuma dik ve yatay koyan öğrenciler kumda oluşan izleri karşılaştırıyor.",
+        color: "rose",
+        characters: [
+          { id: "Yaren", name: "Yaren", bg: "bg-amber-100", border: "border-amber-300", text: "Ağırlıkları aynı olduğu için ikisi de kuma aynı derinlikte batar." },
+          { id: "Kerem", name: "Kerem", bg: "bg-indigo-100", border: "border-indigo-300", text: "Yatay koyduğumuzda daha geniş yer kapladığı için daha derine batar." },
+          { id: "Zeynep", name: "Zeynep", bg: "bg-emerald-100", border: "border-emerald-300", text: "Dik koyduğumuzda temas yüzeyi küçülür, basınç artar ve kuma daha derine batar." }
+        ],
+        correct: "Zeynep",
+        explanation: "Katı basıncı kuvvet (ağırlık) ile doğru, temas yüzeyi alanı ile ters orantılıdır (P = G / S). Ağırlık sabitken yüzey alanı küçülürse basınç büyür ve tuğla kuma daha çok batar."
+      },
+      {
+        id: "cartoon-photosynthesis",
+        grade: 8,
+        topic: "Fotosentez ve Solunum",
+        title: "Bitkiler Gece Ne Yapar?",
+        question: "Odasında saksı bitkisi yetiştiren öğrenciler bitkilerin gece gaz alışverişini konuşuyor.",
+        color: "emerald",
+        characters: [
+          { id: "Melis", name: "Melis", bg: "bg-emerald-100", border: "border-emerald-300", text: "Bitkiler sadece gündüz solunum yapar, gece uyuyup dinlenirler." },
+          { id: "Toprak", name: "Toprak", bg: "bg-sky-100", border: "border-sky-300", text: "Bitkiler gece gündüz solunum yapar; ışık olmadığında fotosentez durur." },
+          { id: "Bora", name: "Bora", bg: "bg-yellow-100", border: "border-yellow-300", text: "Bitkiler gece de oksijen üretmeye devam eder, hiç karbondioksit vermez." }
+        ],
+        correct: "Toprak",
+        explanation: "Fotosentez için ışık enerjisi gerekir, bu yüzden karanlıkta durur. Ancak canlılık için gerekli olan hücresel solunum gece ve gündüz kesintisiz devam eder; bitki oksijen alıp karbondioksit verir."
+      }
+    ];
+
+    // =========================================================================
+    // VERİ SETİ: MİNİ DENEY LABORATUVARI (6 Adet - Etkileşimli Değişken Kaydırıcılı)
+    // =========================================================================
+    const EXPERIMENTS = [
+      {
+        id: "exp-refraction",
+        grade: 5,
+        topic: "Işığın Kırılması",
+        title: "Bardaktaki Ok Yön Değiştiriyor",
+        duration: "5 dk",
+        difficulty: "Kolay",
+        materials: ["Şeffaf cam bardak", "Su", "Kağıda çizilmiş yatay ok"],
+        steps: [
+          "Kağıda sağa bakan kalın bir ok çizin ve masaya dik yerleştirin.",
+          "Önüne boş bir cam bardak koyup okun yönünü gözlemleyin.",
+          "Bardağa yavaşça su doldururken oka tam karşıdan bakın."
+        ],
+        explanation: "Su dolu silindirik bardak bir ince kenarlı mercek gibi davranır. Işık ışınları sudan havaya geçerken kırılıp kesiştiği için belirli mesafeden bakıldığında ok ters yöne dönmüş görünür.",
+        simLabel: "Bardaktaki Su Seviyesi (%)",
+        simMin: 0, simMax: 100, simDefault: 0, simUnit: "%",
+        simulate: (val) => {
+          if (val < 30) return { status: "Ok sağa bakıyor (normal görüntü)", detail: "Su henüz ok hizasına ulaşmadı; ışık sadece camdan geçtiği için yön değişimi belirgin değil.", emoji: "➡️" };
+          if (val < 70) return { status: "Ok yarı kırılmış görünüyor", detail: "Suyun üstünde kalan kısım sağa, suyun arkasındaki kısım ters yöne kırılmaya başladı.", emoji: "↔️" };
+          return { status: "Ok tamamen SOLA döndü!", detail: "Su dolu bardak mercek görevi gördü; ışınlar odak noktasından sonra çaprazlanıp ters görüntü oluşturdu.", emoji: "⬅️" };
+        }
+      },
+      {
+        id: "exp-moon-shadow",
+        grade: 5,
+        topic: "Ay'ın Evreleri",
+        title: "El Feneri ve Topla Ay'ın Evreleri",
+        duration: "10 dk",
+        difficulty: "Kolay",
+        materials: ["El feneri (Güneş)", "Beyaz köpük top (Ay)", "Karanlık oda"],
+        steps: [
+          "El fenerini sabit bir noktaya koyup odayı karartın.",
+          "Kendi ekseninizde (Dünya) yavaşça dönerek topu fenerin ışığında tutun.",
+          "Topun aydınlık kısmının size nasıl göründüğünü her 90 derecede not edin."
+        ],
+        explanation: "Ay kendi ışığını üretmez. Dünya etrafında 27-29 günde dolanırken Güneş'e göre konumu değiştiği için aydınlanan yüzeyinin bize görünen bölümü değişir.",
+        simLabel: "Ay'ın Dolanma Açısı (°)",
+        simMin: 0, simMax: 360, simDefault: 90, simUnit: "°",
+        simulate: (val) => {
+          if (val < 45 || val > 315) return { status: "Yeni Ay Evresi", detail: "Ay, Dünya ile Güneş arasında; aydınlık yüzü bize dönük değil.", emoji: "🌑" };
+          if (val < 135) return { status: "İlk Dördün Evresi", detail: "Ay'ın sağ yarısı aydınlık (D harfi gibi) görünüyor.", emoji: "🌓" };
+          if (val < 225) return { status: "Dolunay Evresi", detail: "Ay'ın bize bakan yüzünün tamamı Güneş ışığını alıyor.", emoji: "🌕" };
+          return { status: "Son Dördün Evresi", detail: "Ay'ın sol yarısı aydınlık (ters D harfi gibi) görünüyor.", emoji: "🌗" };
+        }
+      },
+      {
+        id: "exp-heat-conduction",
+        grade: 6,
+        topic: "Isı İletimi",
+        title: "Sıcak Suda Kaşık Yarışı",
+        duration: "8 dk",
+        difficulty: "Orta",
+        materials: ["Metal, tahta ve plastik kaşık", "Sıcak su dolu kap", "Biraz tereyağı ve boncuk"],
+        steps: [
+          "Üç farklı kaşığın sapına aynı miktarda tereyağı ve birer boncuk yapıştırın.",
+          "Kaşıkları aynı anda sıcak su dolu bardağa bırakın.",
+          "Hangi boncuğun önce düştüğünü kronometre ile gözlemleyin."
+        ],
+        explanation: "Metal ısıyı en hızlı ileten maddedir, bu yüzden sıcaklığı sapına hızla taşır ve tereyağını eritir. Tahta ve plastik ise ısı yalıtkanıdır.",
+        simLabel: "Su Sıcaklığı (°C)",
+        simMin: 20, simMax: 80, simDefault: 50, simUnit: "°C",
+        simulate: (val) => {
+          if (val < 35) return { status: "Eriyecek kadar ısı yok", detail: "Sıcaklık düşük olduğu için metal kaşıkta bile tereyağı katı kalır.", emoji: "🧊" };
+          if (val < 60) return { status: "Metal kaşıktaki boncuk ~35 sn'de düştü", detail: "Isı metalde hızla ilerledi. Tahta ve plastik kaşıkta henüz erime yok.", emoji: "🥄" };
+          return { status: "Metal kaşıktaki boncuk ~12 sn'de düştü!", detail: "Yüksek sıcaklık farkı metaldeki ısı iletimini çok hızlandırdı; tahta hâlâ dokunulabilir sıcaklıkta.", emoji: "🔥" };
+        }
+      },
+      {
+        id: "exp-electric-power",
+        grade: 7,
+        topic: "Elektrik Devreleri",
+        title: "Pil Sayısı ve Ampul Parlaklığı",
+        duration: "7 dk",
+        difficulty: "Kolay",
+        materials: ["3 adet 1.5V pil", "1 adet ampul ve duy", "Bağlantı kabloları"],
+        steps: [
+          "Önce 1 pil ile basit bir devre kurun ve parlaklığı kaydedin.",
+          "Seri olarak 2. pili ekleyin ve parlaklıktaki artışı karşılaştırın.",
+          "3. pili ekleyerek devreden geçen akımın etkisini gözlemleyin."
+        ],
+        explanation: "Seri bağlı pil sayısı arttıkça devredeki gerilim (voltaj) artar. Ohm Yasası'na (I = V / R) göre direnç sabitken gerilim arttığında akım büyür ve ampul daha parlak yanar.",
+        simLabel: "Seri Bağlı Pil Sayısı (1.5V)",
+        simMin: 1, simMax: 4, simDefault: 1, simUnit: " pil",
+        simulate: (val) => {
+          const volt = (val * 1.5).toFixed(1);
+          if (val === 1) return { status: `Düşük Parlaklık (${volt}V)`, detail: "Ampul hafif sarı renkte yanıyor.", emoji: "💡" };
+          if (val === 2) return { status: `Orta Parlaklık (${volt}V)`, detail: "Gerilim iki katına çıktı, ampul belirgin şekilde daha parlak!", emoji: "✨" };
+          if (val === 3) return { status: `Yüksek Parlaklık (${volt}V)`, detail: "Çok güçlü ışık yayılıyor; pil daha hızlı tükenebilir.", emoji: "🌟" };
+          return { status: `Aşırı Gerilim Uyarısı (${volt}V)`, detail: "Ampulün dayanabileceğinden fazla akım geçebilir ve teli kopabilir!", emoji: "⚠️" };
+        }
+      },
+      {
+        id: "exp-solid-pressure",
+        grade: 8,
+        topic: "Katı Basıncı",
+        title: "Sünger Üzerinde Basınç Testi",
+        duration: "6 dk",
+        difficulty: "Kolay",
+        materials: ["Bulaşık süngeri veya oyun hamuru", "Aynı ağırlıkta 1–3 kitap", "Cetvel"],
+        steps: [
+          "Süngerin üzerine tek kitabı geniş yüzeyi gelecek şekilde koyun ve çökme miktarını ölçün.",
+          "Kitabı dar yüzeyi gelecek şekilde dikleştirin ve tekrar ölçün.",
+          "Kitap sayısını (kuvveti) artırarak sonucu kaydedin."
+        ],
+        explanation: "Basınç P = Kuvvet / Yüzey Alanı formülüyle hesaplanır. Aynı ağırlığı daha küçük alana uyguladığımızda birim yüzeye düşen kuvvet artar.",
+        simLabel: "Kitap Sayısı (Ağırlık = G)",
+        simMin: 1, simMax: 5, simDefault: 2, simUnit: " kitap",
+        simulate: (val) => {
+          const flatDepth = (val * 0.6).toFixed(1);
+          const standDepth = (val * 1.5).toFixed(1);
+          return {
+            status: `Yatay çökme: ${flatDepth} cm | Dik çökme: ${standDepth} cm`,
+            detail: `${val} kitapta dik yüzey daha küçük olduğu için basınç yaklaşık 2.5 kat daha fazladır.`,
+            emoji: "📚"
+          };
+        }
+      },
+      {
+        id: "exp-photosynthesis-rate",
+        grade: 8,
+        topic: "Fotosentez Hızı",
+        title: "Işık Şiddeti ve Oksijen Kabarcıkları",
+        duration: "10 dk",
+        difficulty: "Orta",
+        materials: ["Su bitkisi (Elodea)", "Masa lambası", "Cam kavanoz ve su"],
+        steps: [
+          "Su bitkisini su dolu cam kavanozun içine koyun.",
+          "Masa lambasını kavanozdan farklı uzaklıklara yerleştirin.",
+          "Her uzaklıkta 1 dakikada çıkan oksijen kabarcıklarını sayın."
+        ],
+        explanation: "Işık şiddeti arttıkça fotosentez hızı belirli bir seviyeye kadar artar; bu noktadan sonra sıcaklık veya CO₂ miktarı sınırlayıcı faktör olduğu için hız sabitlenir.",
+        simLabel: "Işık Şiddeti (%)",
+        simMin: 0, simMax: 100, simDefault: 40, simUnit: "%",
+        simulate: (val) => {
+          if (val === 0) return { status: "0 kabarcık / dk (Fotosentez Yok)", detail: "Karanlıkta bitki sadece solunum yapar, oksijen kabarcığı üretmez.", emoji: "🌑" };
+          const bubbles = val >= 75 ? 36 : Math.round(val * 0.48);
+          if (val < 75) return { status: `${bubbles} kabarcık / dk`, detail: "Işık arttıkça kloroplastlar daha hızlı çalışır ve daha fazla oksijen açığa çıkar.", emoji: "🫧" };
+          return { status: `${bubbles} kabarcık / dk (Doyum Noktası)`, detail: "Işık çok güçlü olsa da ortamdaki CO₂ ve sıcaklık sabit olduğu için fotosentez hızı sabitlendi.", emoji: "🌿" };
+        }
+      }
+    ];
+
+    // =========================================================================
+    // UYGULAMA DURUMU (STATE)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      SB_URL: 'fenlab_sb_url',
+      SB_KEY: 'fenlab_sb_key',
+      DEMO_USER: 'fenlab_demo_user',
+      DEMO_FAVS: 'fenlab_demo_favs',
+      DEMO_NOTES: 'fenlab_demo_notes',
+      DEMO_QUIZ: 'fenlab_demo_quiz'
+    };
+
+    const safeGet = (k, fallback = null) => {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    };
+    const safeSet = (k, v) => {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    };
+    const safeRemove = (k) => {
+      try { localStorage.removeItem(k); } catch {}
+    };
+
+    let state = {
+      view: 'home',
+      gradeFilter: 'all',
+      searchQuery: '',
+      user: null,
+      authMode: 'login',
+      favorites: [],      // { id, item_type, item_id, item_title }
+      notes: [],          // { id, topic, title, content, created_at }
+      quizResults: [],    // { id, cartoon_id, selected_character, is_correct, created_at }
+      selectedOptions: {}, // cartoonId -> characterId
+      expSimValues: {},   // expId -> slider value
+      expExpanded: {},    // expId -> boolean
+      loading: false,
+      sbClient: null,
+      sbMode: 'demo'      // 'supabase' | 'demo'
+    };
+
+    EXPERIMENTS.forEach(e => { state.expSimValues[e.id] = e.simDefault; });
+
+    // =========================================================================
+    // SUPABASE BAŞLATMA & YARDIMCILAR
+    // =========================================================================
+    function initSupabaseClient() {
+      const savedUrl = safeGet(STORAGE_KEYS.SB_URL, '') || DEFAULT_SUPABASE_URL;
+      const savedKey = safeGet(STORAGE_KEYS.SB_KEY, '') || DEFAULT_SUPABASE_ANON_KEY;
+
+      if (savedUrl && savedKey && window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+          state.sbClient = window.supabase.createClient(savedUrl, savedKey);
+          state.sbMode = 'supabase';
+          updateDbIndicator(true);
+          return true;
+        } catch (err) {
+          console.error('Supabase init error:', err);
+        }
+      }
+      state.sbClient = null;
+      state.sbMode = 'demo';
+      updateDbIndicator(false);
+      return false;
+    }
+
+    function updateDbIndicator(connected) {
+      const dot = document.getElementById('dbStatusDot');
+      const text = document.getElementById('dbStatusText');
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.textContent = 'Supabase';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = 'Demo';
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span class="flex-1">${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function uid() {
+      return 'id-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    // =========================================================================
+    // VERİ İŞLEMLERİ (Supabase + Demo Fallback)
+    // =========================================================================
+    async function loadUserSessionAndData() {
+      if (state.sbMode === 'supabase' && state.sbClient) {
+        try {
+          const { data: { session } } = await state.sbClient.auth.getSession();
+          state.user = session?.user ? {
+            id: session.user.id,
+            email: session.user.email,
+            name: session.user.user_metadata?.full_name || session.user.email.split('@')[0]
+          } : null;
+          if (state.user) {
+            await fetchAllUserDataFromSupabase();
+          } else {
+            state.favorites = [];
+            state.notes = [];
+            state.quizResults = [];
+          }
+        } catch (err) {
+          showToast('Supabase oturumu okunamadı, demo moda geçildi.', 'warning');
+          state.sbMode = 'demo';
+          updateDbIndicator(false);
+          loadDemoData();
+        }
+      } else {
+        loadDemoData();
+      }
+      renderAuthArea();
+      renderView();
+    }
+
+    function loadDemoData() {
+      state.user = safeGet(STORAGE_KEYS.DEMO_USER, null);
+      if (state.user) {
+        state.favorites = safeGet(STORAGE_KEYS.DEMO_FAVS, []);
+        state.notes = safeGet(STORAGE_KEYS.DEMO_NOTES, []);
+        state.quizResults = safeGet(STORAGE_KEYS.DEMO_QUIZ, []);
+      } else {
+        state.favorites = [];
+        state.notes = [];
+        state.quizResults = [];
+      }
+    }
+
+    function saveDemoData() {
+      safeSet(STORAGE_KEYS.DEMO_FAVS, state.favorites);
+      safeSet(STORAGE_KEYS.DEMO_NOTES, state.notes);
+      safeSet(STORAGE_KEYS.DEMO_QUIZ, state.quizResults);
+    }
+
+    async function fetchAllUserDataFromSupabase() {
+      if (!state.sbClient || !state.user) return;
+      state.loading = true;
+      try {
+        const [favRes, noteRes, quizRes] = await Promise.all([
+          state.sbClient.from('favorites').select('*').order('created_at', { ascending: false }),
+          state.sbClient.from('notes').select('*').order('created_at', { ascending: false }),
+          state.sbClient.from('quiz_results').select('*').order('created_at', { ascending: false })
+        ]);
+        if (favRes.error) throw favRes.error;
+        if (noteRes.error) throw noteRes.error;
+        if (quizRes.error) throw quizRes.error;
+        state.favorites = favRes.data || [];
+        state.notes = noteRes.data || [];
+        state.quizResults = quizRes.data || [];
+      } catch (err) {
+        showToast('Veriler yüklenirken hata oluştu: ' + (err.message || ''), 'error');
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    function requireAuth(actionText = 'bu işlemi yapmak') {
+      if (!state.user) {
+        showToast(`${actionText} için lütfen giriş yap.`, 'warning');
+        openAuthModal('login');
+        return false;
+      }
+      return true;
+    }
+
+    function isFavorite(itemType, itemId) {
+      return state.favorites.some(f => f.item_type === itemType && f.item_id === itemId);
+    }
+
+    async function toggleFavorite(itemType, itemId, itemTitle) {
+      if (!requireAuth('Favorilere eklemek')) return;
+      const existing = state.favorites.find(f => f.item_type === itemType && f.item_id === itemId);
+
+      if (state.sbMode === 'supabase' && state.sbClient) {
+        try {
+          if (existing) {
+            const { error } = await state.sbClient.from('favorites').delete().eq('id', existing.id);
+            if (error) throw error;
+            state.favorites = state.favorites.filter(f => f.id !== existing.id);
+            showToast('Favorilerden çıkarıldı.', 'info');
+          } else {
+            const { data, error } = await state.sbClient.from('favorites').insert([{
+              user_id: state.user.id,
+              item_type: itemType,
+              item_id: itemId,
+              item_title: itemTitle
+            }]).select().single();
+            if (error) throw error;
+            state.favorites.unshift(data);
+            showToast('Favorilere eklendi!', 'success');
+          }
+        } catch (err) {
+          showToast('Favori güncellenemedi: ' + err.message, 'error');
+        }
+      } else {
+        if (existing) {
+          state.favorites = state.favorites.filter(f => f.id !== existing.id);
+          showToast('Favorilerden çıkarıldı (Demo).', 'info');
+        } else {
+          state.favorites.unshift({
+            id: uid(),
+            user_id: state.user.id,
+            item_type: itemType,
+            item_id: itemId,
+            item_title: itemTitle,
+            created_at: new Date().toISOString()
+          });
+          showToast('Favorilere eklendi (Demo)!', 'success');
+        }
+        saveDemoData();
+      }
+      updateBadges();
+      renderView();
+    }
+
+    async function submitCartoonAnswer(cartoonId) {
+      const cartoon = CARTOONS.find(c => c.id === cartoonId);
+      const selected = state.selectedOptions[cartoonId];
+      if (!cartoon || !selected) {
+        showToast('Lütfen önce bir öğrencinin cevabını seç!', 'warning');
+        return;
+      }
+
+      const isCorrect = selected === cartoon.correct;
+
+      if (state.user) {
+        if (state.sbMode === 'supabase' && state.sbClient) {
+          try {
+            const { data, error } = await state.sbClient.from('quiz_results').insert([{
+              user_id: state.user.id,
+              cartoon_id: cartoon.id,
+              selected_character: selected,
+              is_correct: isCorrect
+            }]).select().single();
+            if (error) throw error;
+            state.quizResults.unshift(data);
+          } catch (err) {
+            showToast('Quiz sonucu kaydedilemedi: ' + err.message, 'error');
+          }
+        } else {
+          state.quizResults.unshift({
+            id: uid(),
+            user_id: state.user.id,
+            cartoon_id: cartoon.id,
+            selected_character: selected,
+            is_correct: isCorrect,
+            created_at: new Date().toISOString()
+          });
+          saveDemoData();
+        }
+      }
+
+      if (isCorrect) {
+        showToast(state.user ? 'Harika! Doğru cevap kaydedildi 🎉' : 'Doğru cevap! (Skor kaydı için giriş yap)', 'success');
+      } else {
+        showToast('Bu sefer olmadı, bilimsel açıklamayı incele!', 'warning');
+      }
+      renderView();
+    }
+
+    function getLatestQuizFor(cartoonId) {
+      return state.quizResults.find(r => r.cartoon_id === cartoonId);
+    }
+
+    function getQuizStats() {
+      const total = state.quizResults.length;
+      const correct = state.quizResults.filter(r => r.is_correct).length;
+      const wrong = total - correct;
+      const rate = total ? Math.round((correct / total) * 100) : 0;
+      return { total, correct, wrong, rate };
+    }
+
+    // =========================================================================
+    // KİMLİK DOĞRULAMA (AUTH)
+    // =========================================================================
+    function openAuthModal(mode = 'login') {
+      state.authMode = mode;
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      updateAuthModalUI();
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function updateAuthModalUI() {
+      const isSignup = state.authMode === 'signup';
+      document.getElementById('authModalTitle').textContent = isSignup ? 'Yeni Hesap Oluştur' : "FenLab'a Giriş Yap";
+      document.getElementById('authNameWrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('authSubmitBtn').innerHTML = `<span>${isSignup ? 'Kayıt Ol' : 'Giriş Yap'}</span>`;
+      document.getElementById('tabLogin').className = !isSignup
+        ? 'py-1.5 text-sm font-semibold rounded-lg bg-white text-blue-600 shadow-sm transition'
+        : 'py-1.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('tabSignup').className = isSignup
+        ? 'py-1.5 text-sm font-semibold rounded-lg bg-white text-blue-600 shadow-sm transition'
+        : 'py-1.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('demoQuickBox').classList.toggle('hidden', state.sbMode === 'supabase');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const fullName = document.getElementById('authName').value.trim() || email.split('@')[0];
+
+      if (state.sbMode === 'supabase' && state.sbClient) {
+        const btn = document.getElementById('authSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'İşleniyor...';
+        try {
+          if (state.authMode === 'signup') {
+            const { data, error } = await state.sbClient.auth.signUp({
+              email,
+              password,
+              options: { data: { full_name: fullName } }
+            });
+            if (error) throw error;
+            if (data.session) {
+              state.user = { id: data.user.id, email: data.user.email, name: fullName };
+              await fetchAllUserDataFromSupabase();
+              showToast('Kayıt başarılı, hoş geldin!', 'success');
+              closeAuthModal();
+            } else {
+              showToast('Kayıt alındı! E-posta onayı açıksa gelen kutunu kontrol et.', 'info');
+              closeAuthModal();
+            }
+          } else {
+            const { data, error } = await state.sbClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            state.user = {
+              id: data.user.id,
+              email: data.user.email,
+              name: data.user.user_metadata?.full_name || data.user.email.split('@')[0]
+            };
+            await fetchAllUserDataFromSupabase();
+            showToast(`Tekrar hoş geldin, ${state.user.name}!`, 'success');
+            closeAuthModal();
+          }
+        } catch (err) {
+          showToast(err.message || 'Giriş/Kayıt sırasında hata oluştu.', 'error');
+        } finally {
+          btn.disabled = false;
+          updateAuthModalUI();
+        }
+      } else {
+        // Demo mod
+        const demoUser = { id: 'demo-user-1', email, name: fullName };
+        state.user = demoUser;
+        safeSet(STORAGE_KEYS.DEMO_USER, demoUser);
+        loadDemoData();
+        showToast(`Demo moda giriş yapıldı: ${demoUser.name}`, 'success');
+        closeAuthModal();
+      }
+      renderAuthArea();
+      renderView();
+    }
+
+    async function handleLogout() {
+      if (state.sbMode === 'supabase' && state.sbClient) {
+        await state.sbClient.auth.signOut();
+      } else {
+        safeRemove(STORAGE_KEYS.DEMO_USER);
+      }
+      state.user = null;
+      state.favorites = [];
+      state.notes = [];
+      state.quizResults = [];
+      showToast('Çıkış yapıldı.', 'info');
+      renderAuthArea();
+      renderView();
+    }
+
+    function updateBadges() {
+      const badge = document.getElementById('favCountBadge');
+      if (state.favorites.length > 0) {
+        badge.textContent = state.favorites.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderAuthArea() {
+      updateBadges();
+      const area = document.getElementById('authArea');
+      if (state.user) {
+        area.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold">
+              <i data-lucide="user" class="w-3.5 h-3.5"></i>
+              <span class="max-w-[110px] truncate">${escapeHtml(state.user.name)}</span>
+            </div>
+            <button type="button" id="logoutBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition">Çıkış</button>
+          </div>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+      } else {
+        area.innerHTML = `
+          <button type="button" id="openLoginBtn" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+            Giriş Yap
+          </button>
+        `;
+        document.getElementById('openLoginBtn').addEventListener('click', () => openAuthModal('login'));
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // NOT DEFTERİ İŞLEMLERİ
+    // =========================================================================
+    function openNoteModal(note = null) {
+      if (!requireAuth('Not eklemek')) return;
+      document.getElementById('noteModalTitle').textContent = note ? 'Notu Düzenle' : 'Yeni Not Ekle';
+      document.getElementById('noteEditId').value = note ? note.id : '';
+      document.getElementById('noteTopic').value = note ? note.topic : '';
+      document.getElementById('noteTitle').value = note ? note.title : '';
+      document.getElementById('noteContent').value = note ? note.content : '';
+      document.getElementById('noteModal').classList.remove('hidden');
+    }
+
+    function closeNoteModal() {
+      document.getElementById('noteModal').classList.add('hidden');
+    }
+
+    async function handleNoteSubmit(e) {
+      e.preventDefault();
+      if (!requireAuth('Not kaydetmek')) return;
+      const editId = document.getElementById('noteEditId').value;
+      const topic = document.getElementById('noteTopic').value.trim();
+      const title = document.getElementById('noteTitle').value.trim();
+      const content = document.getElementById('noteContent').value.trim();
+
+      if (state.sbMode === 'supabase' && state.sbClient) {
+        try {
+          if (editId) {
+            const { data, error } = await state.sbClient.from('notes')
+              .update({ topic, title, content, updated_at: new Date().toISOString() })
+              .eq('id', editId).select().single();
+            if (error) throw error;
+            state.notes = state.notes.map(n => n.id === editId ? data : n);
+            showToast('Not güncellendi!', 'success');
+          } else {
+            const { data, error } = await state.sbClient.from('notes')
+              .insert([{ user_id: state.user.id, topic, title, content }])
+              .select().single();
+            if (error) throw error;
+            state.notes.unshift(data);
+            showToast('Not kaydedildi!', 'success');
+          }
+        } catch (err) {
+          showToast('Not kaydedilemedi: ' + err.message, 'error');
+        }
+      } else {
+        if (editId) {
+          state.notes = state.notes.map(n => n.id === editId ? { ...n, topic, title, content, updated_at: new Date().toISOString() } : n);
+          showToast('Not güncellendi (Demo)!', 'success');
+        } else {
+          state.notes.unshift({ id: uid(), user_id: state.user.id, topic, title, content, created_at: new Date().toISOString() });
+          showToast('Not kaydedildi (Demo)!', 'success');
+        }
+        saveDemoData();
+      }
+      closeNoteModal();
+      renderView();
+    }
+
+    async function deleteNote(noteId) {
+      if (!requireAuth('Not silmek')) return;
+      if (state.sbMode === 'supabase' && state.sbClient) {
+        try {
+          const { error } = await state.sbClient.from('notes').delete().eq('id', noteId);
+          if (error) throw error;
+          state.notes = state.notes.filter(n => n.id !== noteId);
+          showToast('Not silindi.', 'info');
+        } catch (err) {
+          showToast('Not silinemedi: ' + err.message, 'error');
+        }
+      } else {
+        state.notes = state.notes.filter(n => n.id !== noteId);
+        saveDemoData();
+        showToast('Not silindi (Demo).', 'info');
+      }
+      renderView();
+    }
+
+    // =========================================================================
+    // FİLTRELEME YARDIMCILARI
+    // =========================================================================
+    function filterItems(list) {
+      return list.filter(item => {
+        const gradeMatch = state.gradeFilter === 'all' || String(item.grade) === String(state.gradeFilter);
+        const q = state.searchQuery.trim().toLowerCase();
+        const searchMatch = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.topic.toLowerCase().includes(q);
+        return gradeMatch && searchMatch;
+      });
+    }
+
+    function renderFilterBar() {
+      const grades = [
+        { val: 'all', label: 'Tümü' },
+        { val: '5', label: '5. Sınıf' },
+        { val: '6', label: '6. Sınıf' },
+        { val: '7', label: '7. Sınıf' },
+        { val: '8', label: '8. Sınıf' }
+      ];
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+            ${grades.map(g => `
+              <button type="button" data-grade="${g.val}" class="grade-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition ${
+                String(state.gradeFilter) === g.val
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300 hover:text-blue-600'
+              }">${g.label}</button>
+            `).join('')}
+          </div>
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="searchInput" value="${escapeHtml(state.searchQuery)}" placeholder="Konu veya deney ara..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // KART ŞABLONLARI
+    // =========================================================================
+    function renderCartoonCard(c) {
+      const fav = isFavorite('cartoon', c.id);
+      const selected = state.selectedOptions[c.id];
+      const latest = getLatestQuizFor(c.id);
+
+      const avatarColors = ['#3B82F6', '#10B981', '#F59E0B'];
+
+      return `
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">${c.grade}. Sınıf</span>
+                <span class="text-xs font-medium text-slate-500">${escapeHtml(c.topic)}</span>
+                ${latest ? `
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${latest.is_correct ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                    ${latest.is_correct ? '✓ Doğru Çözüldü' : '✗ Tekrar Dene'}
+                  </span>
+                ` : ''}
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(c.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">${escapeHtml(c.question)}</p>
+            </div>
+            <button type="button" data-fav-type="cartoon" data-fav-id="${c.id}" data-fav-title="${escapeHtml(c.title)}" class="fav-toggle-btn p-2 rounded-xl border transition shrink-0 ${
+              fav ? 'bg-amber-50 border-amber-300 text-amber-500' : 'border-slate-200 text-slate-400 hover:text-amber-500 hover:border-amber-200'
+            }" title="Favorilere ekle/çıkar">
+              <i data-lucide="star" class="w-4 h-4 ${fav ? 'fill-amber-400' : ''}"></i>
+            </button>
+          </div>
+
+          <!-- 3 Karakter Konuşma Balonu -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-1">
+            ${c.characters.map((ch, idx) => {
+              const isSelected = selected === ch.id;
+              return `
+                <button type="button" data-cartoon="${c.id}" data-char="${ch.id}" class="char-select-btn text-left flex flex-col items-center gap-2 group focus:outline-none">
+                  <div class="relative w-full p-3.5 rounded-2xl border-2 text-xs sm:text-[13px] leading-relaxed transition ${
+                    isSelected
+                      ? 'border-blue-600 bg-blue-50 text-slate-900 shadow-sm'
+                      : `${ch.border} ${ch.bg} text-slate-700 hover:border-blue-400`
+                  } bubble-tail">
+                    “${escapeHtml(ch.text)}”
+                  </div>
+                  <div class="flex flex-col items-center mt-1">
+                    <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+                      <circle cx="32" cy="32" r="28" fill="${avatarColors[idx]}" fill-opacity="0.16" stroke="${isSelected ? '#2563EB' : avatarColors[idx]}" stroke-width="2.5"/>
+                      <circle cx="32" cy="25" r="10" fill="${avatarColors[idx]}"/>
+                      <path d="M16 50c3-9 9-13 16-13s13 4 16 13" fill="${avatarColors[idx]}"/>
+                    </svg>
+                    <span class="text-xs font-bold mt-1 ${isSelected ? 'text-blue-700' : 'text-slate-700'}">${escapeHtml(ch.name)}</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 flex-wrap">
+            <button type="button" data-check-cartoon="${c.id}" class="check-cartoon-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Kontrol Et</span>
+            </button>
+            <button type="button" data-note-topic="${escapeHtml(c.grade + '. Sınıf - ' + c.topic)}" data-note-title="${escapeHtml(c.title)}" class="quick-note-btn text-xs font-semibold text-slate-600 hover:text-blue-600 flex items-center gap-1">
+              <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i>
+              Not Al
+            </button>
+          </div>
+
+          ${latest ? `
+            <div class="rounded-xl p-3.5 text-xs sm:text-sm border ${
+              latest.is_correct
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                : 'bg-amber-50 border-amber-200 text-amber-900'
+            }">
+              <div class="font-bold mb-1">
+                ${latest.is_correct ? '✅ Doğru Cevap: ' : '💡 İpucu – Doğru Cevap: '}${escapeHtml(c.correct)}
+              </div>
+              <p class="leading-relaxed">${escapeHtml(c.explanation)}</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderExperimentCard(e) {
+      const fav = isFavorite('experiment', e.id);
+      const val = state.expSimValues[e.id] ?? e.simDefault;
+      const sim = e.simulate(Number(val));
+      const isOpen = !!state.expExpanded[e.id];
+
+      return `
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">${e.grade}. Sınıf</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">${e.duration}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700">${e.difficulty}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(e.title)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(e.topic)}</p>
+            </div>
+            <button type="button" data-fav-type="experiment" data-fav-id="${e.id}" data-fav-title="${escapeHtml(e.title)}" class="fav-toggle-btn p-2 rounded-xl border transition shrink-0 ${
+              fav ? 'bg-amber-50 border-amber-300 text-amber-500' : 'border-slate-200 text-slate-400 hover:text-amber-500 hover:border-amber-200'
+            }" title="Favorilere ekle/çıkar">
+              <i data-lucide="star" class="w-4 h-4 ${fav ? 'fill-amber-400' : ''}"></i>
+            </button>
+          </div>
+
+          <!-- Etkileşimli Gözlem Simülatörü -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span>${escapeHtml(e.simLabel)}</span>
+              <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold" id="simVal-${e.id}">${val}${escapeHtml(e.simUnit)}</span>
+            </div>
+            <input type="range" min="${e.simMin}" max="${e.simMax}" value="${val}" data-exp-slider="${e.id}" class="exp-slider w-full cursor-pointer" />
+            <div class="bg-white rounded-xl p-3 border border-slate-200 flex items-start gap-3">
+              <div class="text-2xl leading-none" id="simEmoji-${e.id}">${sim.emoji}</div>
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-slate-900" id="simStatus-${e.id}">${escapeHtml(sim.status)}</div>
+                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed" id="simDetail-${e.id}">${escapeHtml(sim.detail)}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Açılır/Kapanır Malzeme ve Yapılış -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" data-toggle-exp="${e.id}" class="toggle-exp-btn text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+              <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+              <span>${isOpen ? 'Malzemeleri ve Adımları Gizle' : 'Malzemeler ve Yapılış'}</span>
+            </button>
+            <button type="button" data-note-topic="${escapeHtml(e.grade + '. Sınıf - ' + e.topic)}" data-note-title="${escapeHtml(e.title)}" class="quick-note-btn text-xs font-semibold text-slate-600 hover:text-blue-600 flex items-center gap-1">
+              <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i>
+              Not Al
+            </button>
+          </div>
+
+          ${isOpen ? `
+            <div class="border-t border-slate-100 pt-3 space-y-3 text-xs sm:text-sm">
+              <div>
+                <div class="font-bold text-slate-800 mb-1">Malzemeler:</div>
+                <ul class="list-disc list-inside text-slate-600 space-y-0.5">
+                  ${e.materials.map(m => `<li>${escapeHtml(m)}</li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <div class="font-bold text-slate-800 mb-1">Nasıl Yapılır?</div>
+                <ol class="list-decimal list-inside text-slate-600 space-y-1">
+                  ${e.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+                </ol>
+              </div>
+              <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-blue-900">
+                <div class="font-bold mb-0.5">Neden Böyle Oldu?</div>
+                <p class="leading-relaxed">${escapeHtml(e.explanation)}</p>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SAYFA GÖRÜNÜMLERİ
+    // =========================================================================
+    function renderView() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === state.view;
+        btn.className = `nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5 ${
+          active ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        }`;
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === state.view;
+        btn.className = `mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium ${
+          active ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-slate-100'
+        }`;
+      });
+
+      const root = document.getElementById('appView');
+      const stats = getQuizStats();
+
+      if (state.view === 'home') {
+        root.innerHTML = `
+          <!-- Hero -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 text-white p-6 sm:p-10 mb-8 shadow-lg">
+            <div class="max-w-2xl relative z-10">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-semibold mb-4">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                5, 6, 7 ve 8. Sınıf Fen Bilimleri
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                Kavram Yanılgılarını Keşfet, Kendi Deneyini Yönet!
+              </h1>
+              <p class="mt-3 text-sm sm:text-base text-blue-100 leading-relaxed">
+                Etkileşimli kavram karikatürleriyle doğru düşünceyi bul, güvenli mini deney simülatörleriyle değişkenleri test et, gözlemlerini not defterine kaydet.
+              </p>
+              <div class="mt-6 flex flex-wrap items-center gap-3">
+                <button type="button" data-nav="cartoons" class="hero-nav-btn px-5 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-sm font-bold transition shadow-sm flex items-center gap-2">
+                  <i data-lucide="message-square-quote" class="w-4 h-4"></i>
+                  Karikatürleri Çöz
+                </button>
+                <button type="button" data-nav="experiments" class="hero-nav-btn px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold transition shadow-sm flex items-center gap-2">
+                  <i data-lucide="flask-conical" class="w-4 h-4"></i>
+                  Mini Deneylere Başla
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- İstatistik Kartları -->
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs font-medium text-slate-500">Kavram Karikatürü</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${CARTOONS.length}</div>
+              <div class="text-[11px] text-blue-600 font-semibold mt-0.5">Etkileşimli Soru</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs font-medium text-slate-500">Mini Deney</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${EXPERIMENTS.length}</div>
+              <div class="text-[11px] text-emerald-600 font-semibold mt-0.5">Simülatör Destekli</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs font-medium text-slate-500">Quiz Başarım</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${stats.total ? `%${stats.rate}` : '-'}</div>
+              <div class="text-[11px] text-amber-600 font-semibold mt-0.5">${stats.correct} Doğru / ${stats.wrong} Yanlış</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs font-medium text-slate-500">Notlar & Favoriler</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${state.notes.length + state.favorites.length}</div>
+              <div class="text-[11px] text-indigo-600 font-semibold mt-0.5">${state.notes.length} Not · ${state.favorites.length} Favori</div>
+            </div>
+          </section>
+
+          <!-- Öne Çıkanlar -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <section>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-bold text-slate-900">Günün Kavram Karikatürü</h2>
+                <button type="button" data-nav="cartoons" class="hero-nav-btn text-xs font-semibold text-blue-600 hover:underline">Tümünü Gör →</button>
+              </div>
+              ${renderCartoonCard(CARTOONS[0])}
+            </section>
+            <section>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-bold text-slate-900">Öne Çıkan Mini Deney</h2>
+                <button type="button" data-nav="experiments" class="hero-nav-btn text-xs font-semibold text-emerald-600 hover:underline">Tümünü Gör →</button>
+              </div>
+              ${renderExperimentCard(EXPERIMENTS[0])}
+            </section>
+          </div>
+        `;
+      } else if (state.view === 'cartoons') {
+        const list = filterItems(CARTOONS);
+        root.innerHTML = `
+          <div class="mb-4">
+            <h1 class="text-2xl font-extrabold text-slate-900">Kavram Karikatürleri</h1>
+            <p class="text-sm text-slate-600 mt-1">Öğrencilerin fikirlerini oku, bilimsel olarak doğru olanı seç ve sonucunu kaydet.</p>
+          </div>
+          ${renderFilterBar()}
+          <div class="grid grid-cols-1 gap-5">
+            ${list.length ? list.map(renderCartoonCard).join('') : `<div class="glass-card rounded-2xl p-8 text-center text-slate-500 text-sm">Aramanızla eşleşen kavram karikatürü bulunamadı.</div>`}
+          </div>
+        `;
+      } else if (state.view === 'experiments') {
+        const list = filterItems(EXPERIMENTS);
+        root.innerHTML = `
+          <div class="mb-4">
+            <h1 class="text-2xl font-extrabold text-slate-900">Mini Deney Laboratuvarı</h1>
+            <p class="text-sm text-slate-600 mt-1">Kaydırıcıyı hareket ettirerek değişkenlerin sonuca etkisini anında gözlemle.</p>
+          </div>
+          ${renderFilterBar()}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${list.length ? list.map(renderExperimentCard).join('') : `<div class="glass-card rounded-2xl p-8 text-center text-slate-500 text-sm lg:col-span-2">Aramanızla eşleşen deney bulunamadı.</div>`}
+          </div>
+        `;
+      } else if (state.view === 'notes') {
+        root.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900">Not Defterim</h1>
+              <p class="text-sm text-slate-600 mt-1">Deney gözlemlerini ve sınav öncesi hatırlatmalarını burada sakla.</p>
+            </div>
+            <button type="button" id="addNoteBtn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition flex items-center gap-2 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Yeni Not Ekle
+            </button>
+          </div>
+          ${!state.user ? `
+            <div class="glass-card rounded-2xl p-8 text-center">
+              <i data-lucide="lock" class="w-10 h-10 text-slate-400 mx-auto mb-3"></i>
+              <h2 class="font-bold text-slate-900">Notlarını görmek için giriş yap</h2>
+              <p class="text-sm text-slate-500 mt-1 mb-4">Kişisel fen not defterin güvenle hesabına kaydedilir.</p>
+              <button type="button" id="notesLoginBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Giriş Yap / Kayıt Ol</button>
+            </div>
+          ` : state.notes.length === 0 ? `
+            <div class="glass-card rounded-2xl p-8 text-center text-slate-500 text-sm">
+              Henüz hiç not eklemedin. Sağ üstteki <strong>“Yeni Not Ekle”</strong> butonunu veya karikatür/deney kartlarındaki <strong>“Not Al”</strong> seçeneğini kullanabilirsin.
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${state.notes.map(n => `
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+                  <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 mb-2">${escapeHtml(n.topic)}</span>
+                    <h3 class="font-bold text-slate-900 text-base">${escapeHtml(n.title)}</h3>
+                    <p class="text-sm text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed">${escapeHtml(n.content)}</p>
+                  </div>
+                  <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+                    <span class="text-slate-400">${new Date(n.created_at || Date.now()).toLocaleDateString('tr-TR')}</span>
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-edit-note="${n.id}" class="edit-note-btn font-semibold text-blue-600 hover:underline">Düzenle</button>
+                      <button type="button" data-del-note="${n.id}" class="del-note-btn font-semibold text-rose-600 hover:underline">Sil</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+      } else if (state.view === 'favorites') {
+        const favCartoons = CARTOONS.filter(c => isFavorite('cartoon', c.id));
+        const favExps = EXPERIMENTS.filter(e => isFavorite('experiment', e.id));
+        root.innerHTML = `
+          <div class="mb-6">
+            <h1 class="text-2xl font-extrabold text-slate-900">Favorilerim</h1>
+            <p class="text-sm text-slate-600 mt-1">Tekrar incelemek istediğin karikatürler ve mini deneyler.</p>
+          </div>
+          ${!state.user ? `
+            <div class="glass-card rounded-2xl p-8 text-center">
+              <i data-lucide="star" class="w-10 h-10 text-amber-400 mx-auto mb-3"></i>
+              <h2 class="font-bold text-slate-900">Favorilerini kaydetmek için giriş yap</h2>
+              <p class="text-sm text-slate-500 mt-1 mb-4">Favori deneylerin tüm cihazlarında seninle kalsın.</p>
+              <button type="button" id="favsLoginBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Giriş Yap / Kayıt Ol</button>
+            </div>
+          ` : (favCartoons.length === 0 && favExps.length === 0) ? `
+            <div class="glass-card rounded-2xl p-8 text-center text-slate-500 text-sm">
+              Henüz favori eklemedin. Deney ve karikatür kartlarındaki yıldız simgesine tıklayarak buraya ekleyebilirsin.
+            </div>
+          ` : `
+            <div class="space-y-6">
+              ${favCartoons.length ? `
+                <div>
+                  <h2 class="text-lg font-bold text-slate-900 mb-3">Favori Karikatürler (${favCartoons.length})</h2>
+                  <div class="grid grid-cols-1 gap-4">${favCartoons.map(renderCartoonCard).join('')}</div>
+                </div>
+              ` : ''}
+              ${favExps.length ? `
+                <div>
+                  <h2 class="text-lg font-bold text-slate-900 mb-3">Favori Mini Deneyler (${favExps.length})</h2>
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${favExps.map(renderExperimentCard).join('')}</div>
+                </div>
+              ` : ''}
+            </div>
+          `}
+        `;
+      }
+
+      bindDynamicEvents();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function bindDynamicEvents() {
+      // Hero / inner nav buttons
+      document.querySelectorAll('.hero-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.nav;
+          renderView();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Grade filters
+      document.querySelectorAll('.grade-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.gradeFilter = btn.dataset.grade;
+          renderView();
+        });
+      });
+
+      // Search input
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          renderView();
+          const newInput = document.getElementById('searchInput');
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(pos, pos);
+          }
+        });
+      }
+
+      // Character select in cartoons
+      document.querySelectorAll('.char-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedOptions[btn.dataset.cartoon] = btn.dataset.char;
+          renderView();
+        });
+      });
+
+      // Check cartoon answer
+      document.querySelectorAll('.check-cartoon-btn').forEach(btn => {
+        btn.addEventListener('click', () => submitCartoonAnswer(btn.dataset.checkCartoon));
+      });
+
+      // Favorite toggles
+      document.querySelectorAll('.fav-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleFavorite(btn.dataset.favType, btn.dataset.favId, btn.dataset.favTitle));
+      });
+
+      // Experiment sliders (live DOM update without full re-render)
+      document.querySelectorAll('.exp-slider').forEach(slider => {
+        slider.addEventListener('input', (ev) => {
+          const expId = ev.target.dataset.expSlider;
+          const val = Number(ev.target.value);
+          state.expSimValues[expId] = val;
+          const exp = EXPERIMENTS.find(x => x.id === expId);
+          if (!exp) return;
+          const sim = exp.simulate(val);
+          const vEl = document.getElementById(`simVal-${expId}`);
+          const eEl = document.getElementById(`simEmoji-${expId}`);
+          const sEl = document.getElementById(`simStatus-${expId}`);
+          const dEl = document.getElementById(`simDetail-${expId}`);
+          if (vEl) vEl.textContent = `${val}${exp.simUnit}`;
+          if (eEl) eEl.textContent = sim.emoji;
+          if (sEl) sEl.textContent = sim.status;
+          if (dEl) dEl.textContent = sim.detail;
+        });
+      });
+
+      // Toggle experiment details
+      document.querySelectorAll('.toggle-exp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleExp;
+          state.expExpanded[id] = !state.expExpanded[id];
+          renderView();
+        });
+      });
+
+      // Quick note from cards
+      document.querySelectorAll('.quick-note-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!requireAuth('Not almak')) return;
+          openNoteModal({
+            id: '',
+            topic: btn.dataset.noteTopic,
+            title: btn.dataset.noteTitle + ' Notum',
+            content: ''
+          });
+        });
+      });
+
+      // Notes page actions
+      const addNoteBtn = document.getElementById('addNoteBtn');
+      if (addNoteBtn) addNoteBtn.addEventListener('click', () => openNoteModal(null));
+      const notesLoginBtn = document.getElementById('notesLoginBtn');
+      if (notesLoginBtn) notesLoginBtn.addEventListener('click', () => openAuthModal('login'));
+      const favsLoginBtn = document.getElementById('favsLoginBtn');
+      if (favsLoginBtn) favsLoginBtn.addEventListener('click', () => openAuthModal('login'));
+
+      document.querySelectorAll('.edit-note-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const note = state.notes.find(n => n.id === btn.dataset.editNote);
+          if (note) openNoteModal(note);
+        });
+      });
+      document.querySelectorAll('.del-note-btn').forEach(btn => {
+        btn.addEventListener('click', () => deleteNote(btn.dataset.delNote));
+      });
+    }
+
+    // =========================================================================
+    // BAŞLANGIÇ OLAY BAĞLANTILARI
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Navbar links
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        if (!btn.classList.contains('hero-nav-btn')) {
+          btn.addEventListener('click', () => {
+            state.view = btn.dataset.nav;
+            document.getElementById('mobileMenu').classList.add('hidden');
+            renderView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+      });
+
+      // Auth modal listeners
+      document.getElementById('closeAuthModal').addEventListener('click', closeAuthModal);
+      document.getElementById('tabLogin').addEventListener('click', () => { state.authMode = 'login'; updateAuthModalUI(); });
+      document.getElementById('tabSignup').addEventListener('click', () => { state.authMode = 'signup'; updateAuthModalUI(); });
+      document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
+      document.getElementById('quickDemoLoginBtn').addEventListener('click', () => {
+        const demoUser = { id: 'demo-user-1', email: 'demo@fenlab.tr', name: 'Demo Öğrenci' };
+        state.user = demoUser;
+        safeSet(STORAGE_KEYS.DEMO_USER, demoUser);
+        loadDemoData();
+        showToast('Demo Öğrenci olarak giriş yapıldı!', 'success');
+        closeAuthModal();
+        renderAuthArea();
+        renderView();
+      });
+
+      // Settings modal listeners
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('sbUrlInput').value = safeGet(STORAGE_KEYS.SB_URL, '') || DEFAULT_SUPABASE_URL;
+        document.getElementById('sbKeyInput').value = safeGet(STORAGE_KEYS.SB_KEY, '') || DEFAULT_SUPABASE_ANON_KEY;
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+      document.getElementById('closeSettingsModal').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.add('hidden');
+      });
+      document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = document.getElementById('sbUrlInput').value.trim();
+        const key = document.getElementById('sbKeyInput').value.trim();
+        if (!url || !key) {
+          showToast('Lütfen hem URL hem de Anon Key gir.', 'warning');
+          return;
+        }
+        safeSet(STORAGE_KEYS.SB_URL, url);
+        safeSet(STORAGE_KEYS.SB_KEY, key);
+        const ok = initSupabaseClient();
+        document.getElementById('settingsModal').classList.add('hidden');
+        if (ok) {
+          showToast('Supabase bağlantısı kuruldu! Şimdi giriş yapabilirsin.', 'success');
+          await loadUserSessionAndData();
+        } else {
+          showToast('Supabase kütüphanesi yüklenemedi veya anahtarlar geçersiz.', 'error');
+        }
+      });
+      document.getElementById('resetSbBtn').addEventListener('click', async () => {
+        safeRemove(STORAGE_KEYS.SB_URL);
+        safeRemove(STORAGE_KEYS.SB_KEY);
+        initSupabaseClient();
+        document.getElementById('settingsModal').classList.add('hidden');
+        showToast('Demo moda dönüldü.', 'info');
+        await loadUserSessionAndData();
+      });
+
+      // Note modal listeners
+      document.getElementById('closeNoteModal').addEventListener('click', closeNoteModal);
+      document.getElementById('cancelNoteBtn').addEventListener('click', closeNoteModal);
+      document.getElementById('noteForm').addEventListener('submit', handleNoteSubmit);
+
+      // Initialize
+      initSupabaseClient();
+      await loadUserSessionAndData();
+    });
+  </script>
+</body>
+</html>
